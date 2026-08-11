@@ -1,0 +1,1870 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gaming App</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/intl-tel-input@18.2.1/build/css/intlTelInput.css">
+    <style>
+        :root { --accent: #38bdf8; --success: #10b981; --bg: #0f172a; --card: #1e293b; }
+        body { background: var(--bg); color: white; font-family: 'Segoe UI', sans-serif; margin: 0; padding: 0; overflow-x: hidden; }
+        #splash-screen { position: fixed; top:0; left:0; width:100%; height:100%; background: var(--bg); display: flex; align-items: center; justify-content: center; z-index: 9999; }
+        #auth-container { min-height: 100vh; display: none; align-items: center; justify-content: center; padding: 20px; background: radial-gradient(circle at top right, #1e293b, #0f172a); }
+        .auth-card { width: 100%; max-width: 400px; background: var(--card); padding: 30px; border-radius: 25px; border: 1px solid rgba(255,255,255,0.1); box-shadow: 0 20px 40px rgba(0,0,0,0.5); box-sizing: border-box; }
+        .tabs { display: flex; background: #070b14; padding: 5px; border-radius: 15px; margin-bottom: 25px; border: 1px solid #334155; }
+        .tab-btn { flex: 1; padding: 12px; border: none; border-radius: 10px; background: transparent; color: #94a3b8; cursor: pointer; font-weight: bold; font-size: 13px; }
+        .tab-btn.active { background: var(--accent); color: white; }
+        .input-box { width: 100%; padding: 14px; margin-bottom: 15px; background: #070b14; border: 1px solid #334155; border-radius: 12px; color: white; outline: none; box-sizing: border-box; font-size: 14px; }
+        .btn-action { width: 100%; padding: 15px; border: none; border-radius: 12px; font-weight: bold; cursor: pointer; color: white; font-size: 16px; margin-top: 10px; }
+        
+        /* Phone input & dropdown tuning */
+        .iti { width: 100%; margin-bottom: 15px; }
+        .iti__country-list { background-color: #1e293b !important; color: white !important; border: 1px solid #334155 !important; border-radius: 10px; max-width: 360px !important; z-index: 99999 !important; }
+        .iti__country { padding: 10px 14px !important; display: flex !important; align-items: center; gap: 8px; }
+        .iti__country-name { color: #e2e8f0 !important; font-size: 13px; }
+        .iti__dial-code { color: #94a3b8 !important; }
+        .iti__search-input { width: 100%; background: #070b14 !important; border: 1px solid #334155 !important; color: white !important; padding: 10px !important; border-radius: 8px !important; margin: 5px !important; outline: none; box-sizing: border-box; }
+        
+        #reg-phone { width: 100% !important; padding: 14px 14px 14px 85px !important; background: #070b14; border: 1px solid #334155; border-radius: 12px; color: white; outline: none; font-size: 14px; box-sizing: border-box; }
+        
+        /* Google Divider Style */
+        .divider { display: flex; align-items: center; text-align: center; color: #64748b; margin: 20px 0; font-size: 12px; font-weight: bold; }
+        .divider::before, .divider::after { content: ''; flex: 1; border-bottom: 1px solid #334155; }
+        .divider span { padding: 0 10px; }
+        
+        /* Google Sign-in Button Style */
+        .btn-google { width: 100%; padding: 13px; background: #ffffff; color: #0f172a; border: none; border-radius: 12px; font-weight: bold; font-size: 14px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px; transition: 0.2s; }
+        .btn-google:active { transform: scale(0.98); background: #f1f5f9; }
+    </style>
+</head>
+<body>
+
+    <div id="splash-screen">
+        <div style="text-align: center;">
+            <i class="fas fa-circle-notch fa-spin" style="font-size: 40px; color: var(--accent);"></i>
+            <p style="margin-top: 15px; color: #94a3b8;">Verifying Session...</p>
+        </div>
+    </div>
+
+    <div id="auth-container">
+        <div class="auth-card">
+            <div class="tabs">
+                <button id="tab-login" class="tab-btn active" onclick="switchAuth('login')">LOGIN</button>
+                <button id="tab-reg" class="tab-btn" onclick="switchAuth('reg')">REGISTER</button>
+            </div>
+
+            <!-- LOGIN FORM -->
+            <div id="form-login">
+                <input type="text" id="login-email" class="input-box" placeholder="Email Address">
+                <input type="password" id="login-pass" class="input-box" placeholder="Password">
+                <button onclick="doLogin()" class="btn-action" style="background: var(--accent);">LOGIN NOW</button>
+            </div>
+
+            <!-- REGISTER FORM -->
+            <div id="form-reg" style="display:none;">
+                <div style="display: flex; gap: 10px;">
+                    <input type="text" id="reg-fname" class="input-box" placeholder="First Name">
+                    <input type="text" id="reg-lname" class="input-box" placeholder="Last Name">
+                </div>
+                <input type="text" id="reg-uname" class="input-box" placeholder="Username">
+                <input type="email" id="reg-email" class="input-box" placeholder="Email Address">
+                <div style="margin-bottom: 15px; width: 100%;">
+                    <input type="tel" id="reg-phone">
+                </div>
+                <input type="text" id="reg-refer" class="input-box" placeholder="Referral Code (Optional)">
+                <input type="password" id="reg-pass" class="input-box" placeholder="Create Password">
+                <button onclick="doRegister()" class="btn-action" style="background: var(--success);">CREATE ACCOUNT</button>
+            </div>
+
+            <!-- GOOGLE SIGN-IN OPTION -->
+            <div class="divider">
+                <span>OR</span>
+            </div>
+
+            <button onclick="doGoogleLogin()" class="btn-google">
+                <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" style="width: 18px; height: 18px;">
+                <span>Continue with Google</span>
+            </button>
+
+        </div>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/intl-tel-input@18.2.1/build/js/intlTelInput.min.js"></script>
+
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyBFLaDemQH1_6MasgR2kxn1mbXNkMzOCsQ",
+            authDomain: "free-fire-eb60d.firebaseapp.com",
+            databaseURL: "https://free-fire-eb60d-default-rtdb.firebaseio.com",
+            projectId: "free-fire-eb60d",
+            storageBucket: "free-fire-eb60d.firebasestorage.app",
+            messagingSenderId: "12150446235",
+            appId: "1:12150446235:web:39741c2afdb1beb66a0e3e"
+        };
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const db = firebase.database();
+
+        // Local storage persistence set karein taki WebView restart hone pe session na khoye
+        auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
+
+        let currentUID = null;
+        const phoneInput = document.querySelector("#reg-phone");
+        
+        const iti = window.intlTelInput(phoneInput, {
+            initialCountry: "in",
+            separateDialCode: true,
+            showSelectedDialCode: true,
+            allowDropdown: true,
+            utilsScript: "https://cdn.jsdelivr.net/npm/intl-tel-input@18.2.1/build/js/utils.js"
+        });
+
+        phoneInput.addEventListener("open:countrydropdown", () => {
+            const list = document.querySelector(".iti__country-list");
+            if(list && !document.querySelector(".iti__search-input")) {
+                const search = document.createElement("input");
+                search.type = "text";
+                search.className = "iti__search-input";
+                search.placeholder = "Search country...";
+                search.addEventListener("input", (e) => {
+                    const text = e.target.value.toLowerCase();
+                    document.querySelectorAll(".iti__country").forEach(c => {
+                        const name = c.querySelector(".iti__country-name").innerText.toLowerCase();
+                        c.style.display = name.includes(text) ? "flex" : "none";
+                    });
+                });
+                list.insertBefore(search, list.firstChild);
+                search.focus();
+            }
+        });
+
+        function switchAuth(type) {
+            document.getElementById('form-login').style.display = type === 'login' ? 'block' : 'none';
+            document.getElementById('form-reg').style.display = type === 'login' ? 'none' : 'block';
+            document.getElementById('tab-login').classList.toggle('active', type === 'login');
+            document.getElementById('tab-reg').classList.toggle('active', type === 'reg');
+        }
+
+        // --- SESSION CONTROL ---
+        auth.onAuthStateChanged(async (user) => {
+            const splash = document.getElementById('splash-screen');
+            const authCont = document.getElementById('auth-container');
+            const homeCont = document.getElementById('home-dashboard'); 
+
+            if (user) {
+                // Database me user exist karta hai ya nahi sync karein
+                const userRef = db.ref('users/' + user.uid);
+                const snap = await userRef.once('value');
+
+                if (!snap.exists()) {
+                    let nameParts = (user.displayName || "Google User").split(" ");
+                    let firstName = nameParts[0] || "Google";
+                    let lastName = nameParts.slice(1).join(" ") || "User";
+
+                    await userRef.set({
+                        firstName: firstName,
+                        lastName: lastName,
+                        username: user.email ? user.email.split('@')[0] : "user_" + user.uid.substring(0,5),
+                        email: user.email || "",
+                        phone: user.phoneNumber || "",
+                        password: "GOOGLE_AUTH_USER",
+                        referredBy: "None",
+                        wallet: 0,
+                        status: 'active',
+                        joinedAt: new Date().toISOString()
+                    });
+                }
+
+                db.ref('users/' + user.uid).on('value', snap => {
+                    const userData = snap.val();
+                    if (userData && userData.status === 'blocked') {
+                        alert("Account Blocked!");
+                        auth.signOut();
+                        return;
+                    }
+                    if(userData) {
+                        currentUID = user.uid;
+                        splash.style.display = 'none';
+                        authCont.style.display = 'none';
+                        launchMainDashboard(homeCont);
+                    }
+                });
+            } else {
+                splash.style.display = 'none';
+                authCont.style.display = 'flex';
+                if(homeCont) homeCont.style.display = 'none';
+                currentUID = null;
+            }
+        });
+
+        function launchMainDashboard(homeCont) {
+            if(homeCont) {
+                homeCont.style.display = 'block';
+            }
+            if(typeof initHomeScreen === "function") {
+                initHomeScreen(currentUID); 
+            }
+        }
+
+        async function doLogin() {
+            const email = document.getElementById('login-email').value.trim();
+            const pass = document.getElementById('login-pass').value.trim();
+            if(!email || !pass) return alert("Credentials bhariye!");
+            try { await auth.signInWithEmailAndPassword(email, pass); } catch(e) { alert(e.message); }
+        }
+
+        async function doRegister() {
+            const fname = document.getElementById('reg-fname').value.trim();
+            const lname = document.getElementById('reg-lname').value.trim();
+            const uname = document.getElementById('reg-uname').value.trim();
+            const email = document.getElementById('reg-email').value.trim();
+            const pass = document.getElementById('reg-pass').value.trim();
+            const referCode = document.getElementById('reg-refer').value.trim();
+            const phone = iti.getNumber();
+
+            if(!fname || !lname || !uname || !email || !pass || !phone) return alert("Puri details bhariye!");
+
+            try {
+                const res = await auth.createUserWithEmailAndPassword(email, pass);
+                await db.ref('users/' + res.user.uid).set({
+                    firstName: fname,
+                    lastName: lname,
+                    username: uname,
+                    email: email,
+                    phone: phone,
+                    password: pass,
+                    referredBy: referCode || "None",
+                    wallet: 0,
+                    status: 'active',
+                    joinedAt: new Date().toISOString()
+                });
+                alert("Account Created Successfully!");
+            } catch(e) { alert(e.message); }
+        }
+
+        // --- GOOGLE SIGN-IN LOGIC ---
+        async function doGoogleLogin() {
+            const provider = new firebase.auth.GoogleAuthProvider();
+            provider.setCustomParameters({ prompt: 'select_account' });
+
+            try {
+                // Pehle Redirect attempt karein
+                await auth.signInWithRedirect(provider);
+            } catch (error) {
+                // Agar WebView me redirect fail ho toh popup try karein
+                try {
+                    await auth.signInWithPopup(provider);
+                } catch(err) {
+                    alert("Google Sign-In Error: " + err.message);
+                }
+            }
+        }
+
+        // Redirect Callback Handling
+        auth.getRedirectResult().catch((error) => {
+            if (error.code && error.code !== "auth/popup-closed-by-user") {
+                console.log("Redirect info: ", error.message);
+            }
+        });
+    </script>
+
+    <script>
+      // Firebase messaging bypass
+      window.firebase = window.firebase || {};
+      if (!window.firebase.messaging) {
+        window.firebase.messaging = function() {
+          console.log("Firebase Messaging bypassed for OneSignal Setup.");
+          return {
+            onMessage: function() {},
+            requestPermission: function() { return Promise.resolve(); },
+            getToken: function() { return Promise.resolve("dummy_token"); }
+          };
+        };
+      }
+    </script>
+
+
+<div id="update-modal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.95); z-index:9999; align-items:center; <justify-con></justify-con>tent:center; padding:20px; font-family: 'Poppins', sans-serif;">
+    <div style="background:#1e293b; width:100%; max-width:350px; border-radius:20px; text-align:center; border:1px solid #38bdf8; overflow:hidden; box-shadow: 0 15px 35px rgba(0,0,0,0.6);">
+        <img id="update-banner-img" src="" style="width:100%; height:160px; object-fit:cover; display:none; background:#0f172a;">
+        <div style="padding:25px;">
+            <h3 style="color:#38bdf8; margin:0; font-size:22px;">New Update! 🚀</h3>
+            <p style="font-size:13px; color:#94a3b8; margin:12px 0;">Version <b id="new-v-text" style="color:white;"></b> is ready with new features. Update now for better experience!</p>
+            
+            <button id="update-action-btn" style="width:100%; padding:15px; background:#10b981; color:white; border:none; border-radius:12px; font-weight:bold; font-size:16px; cursor:pointer; box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3); text-transform: uppercase;">
+                Update Now
+            </button>
+            
+            <button id="skip-update-btn" onclick="document.getElementById('update-modal').style.display='none'" style="width:100%; margin-top:15px; background:rgba(255,255,255,0.05); color:#cbd5e1; border:1px solid #334155; padding:10px; border-radius:10px; font-size:13px; cursor:pointer; font-weight: 500; display:none;">
+                MAYBE LATER (SKIP)
+            </button>
+        </div>
+    </div>
+</div>
+<div id="home-dashboard" style="background: #0f172a; min-height: 0vh; color: white; font-family: 'Poppins', sans-serif; display: none;">
+    
+    <div style="display: flex; align-items: center; justify-content: space-between; padding: 12px 15px; background: #1e293b; position: sticky; top: 0; z-index: 1000; border-bottom: 2px solid #38bdf8;">
+        <div id="back-btn" style="display: none; margin-right: 10px;" onclick="goBackNow()">
+            <i class="fas fa-arrow-left" style="color: #38bdf8; font-size: 18px;"></i>
+        </div>
+        <div style="width: 35px; height: 35px; background: #334155; border-radius: 8px; overflow: hidden;">
+            <img id="main-app-icon" src="" onerror="this.src='https://cdn-icons-png.flaticon.com/512/2784/2784530.png'" style="width: 100%; height: 100%; object-fit: cover; background: #1e293b;">
+        </div>
+        <div id="main-app-name" style="font-weight: 800; font-size: 15px; flex: 1; text-align: center; text-transform: uppercase;">LOADING...</div>
+        <div style="background: #070b14; border: 1px solid #10b981; padding: 5px 12px; border-radius: 20px;">
+            <span id="main-user-balance" style="font-weight: bold; font-size: 12px; color: #10b981;">₹0</span>
+        </div>
+    </div>
+
+    <div style="padding: 15px; padding-bottom: 120px;">
+        <div id="gateway-view">
+            <div id="promo-slider" style="width: 100%; height: 150px; background: #1e293b; border-radius: 15px; margin-bottom: 20px; overflow: hidden; border: 1px solid #334155;">
+                <div id="promo-tray" style="display: flex; height: 100%; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth;">
+                    <div class="temp-box" style="min-width: 100%; height: 100%; background: #1e293b;"></div>
+                </div>
+            </div>
+            <h4 style="color: #94a3b8; font-size: 10px; text-transform: uppercase; margin-bottom: 15px;">Game Gateways</h4>
+            <div id="gateway-container" style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;"></div>
+        </div>
+
+        <div id="games-view" style="display: none;">
+            <div id="games-container" style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;"></div>
+        </div>
+
+        <div id="matches-view" style="display: none;">
+            <div id="match-list-render"></div>
+        </div>
+    </div>
+
+    <!-- Password Modal (Private Match Verification) -->
+    <div id="password-modal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.9); z-index:2500; padding:20px; align-items:center; justify-content:center; box-sizing: border-box;">
+        <div style="background:#1e293b; width:100%; max-width:350px; border-radius:16px; padding:20px; border:1px solid #38bdf8; text-align:center;">
+            <i class="fas fa-lock" style="font-size:30px; color:#38bdf8; margin-bottom:10px;"></i>
+            <h3 style="margin:0 0 10px 0; color:white; font-size:16px;">Private Match Password</h3>
+            <p style="color:#94a3b8; font-size:12px; margin-bottom:15px;">Yeh match private hai. Kripya password darj karein.</p>
+            
+            <input type="password" id="input-match-password" placeholder="Enter Password" style="width:100%; padding:12px; background:#0f172a; border:1px solid #334155; border-radius:10px; color:white; font-size:13px; box-sizing:border-box; outline:none; margin-bottom:12px; text-align:center;">
+            
+            <button onclick="openGetPasswordLink()" style="width:100%; padding:10px; background:linear-gradient(90deg, #ef4444, #dc2626); color:white; border:none; border-radius:10px; font-weight:bold; font-size:12px; margin-bottom:15px; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:6px;">
+                <i class="fab fa-youtube"></i> GET PASSWORD
+            </button>
+
+            <div style="display:flex; gap:10px;">
+                <button onclick="closePasswordModal()" style="flex:1; padding:10px; border-radius:8px; background:#334155; color:white; border:none; font-weight:bold; cursor:pointer;">Cancel</button>
+                <button onclick="verifyAndOpenSlots()" style="flex:1; padding:10px; border-radius:8px; background:#38bdf8; color:#000; border:none; font-weight:bold; cursor:pointer;">Submit</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="slot-modal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.95); z-index:2000; padding:20px; align-items:center; justify-content:center;">
+        <div style="background:#1e293b; width:100%; border-radius:20px; padding:20px; max-height:85vh; overflow-y:auto; border:1px solid #38bdf8; box-sizing: border-box;">
+            <h3 style="margin:0 0 10px 0; color:#38bdf8; font-size:16px; text-align:center;">Select Slot & Join</h3>
+            <input type="text" id="player-game-name" placeholder="Enter Game ID Name" style="width:100%; padding:14px; background:#0f172a; border:1px solid #334155; border-radius:12px; color:white; margin-bottom:15px; box-sizing:border-box; outline:none;">
+            <div id="slot-grid-view" style="display:grid; grid-template-columns: repeat(4, 1fr); gap:8px;"></div>
+            <div style="display:flex; gap:10px; margin-top:20px;">
+                <button onclick="closeSlotModal()" style="flex:1; padding:12px; border-radius:10px; background:#334155; color:white; border:none;">Cancel</button>
+                <button onclick="finalJoinMatch()" style="flex:1; padding:12px; border-radius:10px; background:#10b981; color:white; border:none; font-weight:bold;">Confirm Join</button>
+            </div>
+        </div>
+    </div>
+
+    <div style="position: fixed; bottom: 0; width: 100%; background: #1e293b; display: grid; grid-template-columns: repeat(6, 1fr); padding: 12px 0; border-top: 1px solid #334155; z-index: 1000; align-items: center;">
+        <div onclick="switchView('gateway-view')" style="text-align: center; color: #38bdf8;"><i class="fas fa-home"></i><div style="font-size: 7px; margin-top:3px;">HOME</div></div>
+        <div onclick="openMyJoinSection()" style="text-align: center; color: #94a3b8;"><i class="fas fa-plus-circle"></i><div style="font-size: 7px; margin-top:3px;">MY JOIN</div></div>
+        <div onclick="openShareMarket()" style="text-align: center; color: #38bdf8; cursor: pointer;"><i class="fas fa-chart-line"></i><div style="font-size: 7px; margin-top:3px; font-weight: bold;">STOCKS</div></div>
+        <div onclick="openwallet()" style="text-align: center; color: #38bdf8; cursor: pointer;"><i class="fas fa-wallet"></i><div style="font-size: 7px; margin-top:3px; font-weight: bold;">WALLET</div></div>
+        <div onclick="openprofil()" style="text-align: center; color: #38bdf8; cursor: pointer;"><i class="fas fa-user"></i><div style="font-size: 7px; margin-top:3px; font-weight: bold;">PROFILE</div></div>
+        <div style="text-align: center; color: #94a3b8;"><i class="fas fa-trophy"></i><div style="font-size: 7px; margin-top:3px;">EARN</div></div>
+    </div>
+</div>
+
+<style>
+    .temp-box, #main-app-icon, .gateway-img {
+        background: linear-gradient(90deg, #1e293b 25%, #334155 50%, #1e293b 75%);
+        background-size: 200% 100%;
+        animation: shimmer 1.5s infinite linear;
+    }
+    @keyframes shimmer { to { background-position: -200% 0; } }
+
+    /* Custom Glassmorphism & Glow Card Style */
+    .match-card {
+        background: linear-gradient(145deg, #1e293b, #0f172a);
+        border-radius: 18px;
+        margin-bottom: 20px;
+        border: 1px solid rgba(56, 189, 248, 0.2);
+        overflow: hidden;
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
+        transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+    .match-card:active {
+        transform: scale(0.98);
+    }
+    .rank-box {
+        padding: 8px 4px;
+        border-radius: 10px;
+        text-align: center;
+        backdrop-filter: blur(5px);
+    }
+    .progress-bar-container {
+        width: 100%;
+        height: 7px;
+        background: #090d16;
+        border-radius: 10px;
+        overflow: hidden;
+        margin-top: 6px;
+        border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+    .progress-bar-fill {
+        height: 100%;
+        background: linear-gradient(90deg, #38bdf8, #10b981);
+        border-radius: 10px;
+        transition: width 0.4s ease-in-out;
+    }
+</style>
+
+<script>
+    const APP_CURRENT_VERSION = "1.0.0";
+
+    let tempMatchKey = null;
+    let tempMatchSlots = 0;
+    let tempMatchFee = 0;
+    let tempMatchPassword = "";
+    let tempMatchPassLink = "";
+
+    function initHomeScreen(uid) {
+        currentUID = uid;
+
+        db.ref('AppUpdateSettings').on('value', snap => {
+            const data = snap.val();
+            if(data && data.versionName !== APP_CURRENT_VERSION) {
+                document.getElementById('update-modal').style.display = 'flex';
+                document.getElementById('new-v-text').innerText = data.versionName;
+                if(data.bannerMain) {
+                    const img = document.getElementById('update-banner-img');
+                    img.src = data.bannerMain;
+                    img.style.display = 'block';
+                }
+                document.getElementById('update-action-btn').onclick = () => window.open(data.downloadUrl, '_blank');
+                
+                if(data.isCompulsory === true || data.isCompulsory === "true") {
+                    document.getElementById('skip-update-btn').style.display = 'none';
+                } else {
+                    document.getElementById('skip-update-btn').style.display = 'block';
+                }
+            } else {
+                document.getElementById('update-modal').style.display = 'none';
+            }
+        });
+
+        db.ref('AppSettings').on('value', snap => {
+            const d = snap.val();
+            if(d) {
+                document.getElementById('main-app-name').innerText = d.appName || "MY TOURNAMENT";
+                const iconPath = d.appLogo || d.icon || "";
+                if(iconPath) document.getElementById('main-app-icon').src = iconPath;
+            }
+        });
+
+        db.ref('users/' + uid + '/wallet').on('value', s => {
+            userBalance = Number(s.val() || 0);
+            document.getElementById('main-user-balance').innerText = "₹" + userBalance;
+        });
+
+        db.ref('PromotionList').on('value', snap => {
+            const tray = document.getElementById('promo-tray');
+            if(!tray) return;
+            tray.innerHTML = "";
+            if(snap.exists()){
+                snap.forEach(p => {
+                    const data = p.val();
+                    tray.innerHTML += `<img src="${data.image}" onclick="if('${data.link}' !== '#') window.open('${data.link}', '_blank')" style="width:100%; height:100%; flex-shrink:0; object-fit:cover; scroll-snap-align: start; cursor:pointer; background: #1e293b;">`;
+                });
+                startPromoSlider();
+            } else {
+                tray.innerHTML = '<div style="min-width:100%; display:flex; align-items:center; justify-content:center; color:#475569; font-size:12px;">No Promotions</div>';
+            }
+        });
+
+        db.ref('AdminSettings/Gateways').on('value', snap => {
+            const cont = document.getElementById('gateway-container');
+            if(!cont) return;
+            cont.innerHTML = "";
+            snap.forEach(c => {
+                const g = c.val();
+                cont.innerHTML += `
+                <div onclick="openGamesUnderGateway('${g.name}')" style="background:#1e293b; padding:15px; border-radius:15px; text-align:center; border:1px solid #334155;">
+                    <img class="gateway-img" src="${g.image || g.thumbnail}" style="width:100px; height:100px; margin-bottom:8px; border-radius:10px; object-fit:cover;">
+                    <div style="font-size:11px; font-weight:bold;">${g.name}</div>
+                </div>`;
+            });
+        });
+    }
+
+    function openGamesUnderGateway(gateName) {
+        switchView('games-view');
+        const cont = document.getElementById('games-container');
+        cont.innerHTML = "<div style='color:#38bdf8; font-size:12px; text-align:center; grid-column: 1/3;'>Loading Games...</div>";
+        
+        db.ref('GamesList').once('value', snap => {
+            cont.innerHTML = "";
+            let found = false;
+            snap.forEach(c => {
+                const g = c.val();
+                const catMatch = g.category && g.category.toLowerCase().includes(gateName.toLowerCase());
+                const nameMatch = g.name && g.name.toLowerCase().includes(gateName.toLowerCase());
+
+                if(catMatch || nameMatch) {
+                    found = true;
+                    const displayName = g.category || g.name;
+                    const gameImg = g.thumbnail || g.image || g.img || g.imageUrl || g.icon || 'https://via.placeholder.com/150';
+
+                    cont.innerHTML += `
+                    <div onclick="openMatchList('${g.category}', '${displayName}')" style="background:#1e293b; border-radius:15px; overflow:hidden; border:1px solid #334155;">
+                        <img src="${gameImg}" style="width:100%; height:90px; object-fit:cover; display:block;" onerror="this.onerror=null; this.src='https://via.placeholder.com/150?text=No+Image';">
+                        <div style="padding:10px; text-align:center; font-size:10px; font-weight:bold; color:white;">${displayName}</div>
+                    </div>`;
+                }
+            });
+            if(!found) cont.innerHTML = "<div style='grid-column: 1/3; text-align:center; color:#94a3b8; font-size:12px; margin-top:20px;'>No Games Found In This Gateway</div>";
+        });
+    }
+
+    function format12HourTime(timeString) {
+        if (!timeString) return "Time Not Set";
+        const dateObj = new Date(timeString);
+        if (!isNaN(dateObj.getTime())) {
+            return dateObj.toLocaleString('en-US', { day: '2-digit', month: 'short', hour: 'numeric', minute: '2-digit', hour12: true });
+        }
+        let [hours, minutes] = timeString.split(':');
+        if (hours !== undefined && minutes !== undefined) {
+            let h = parseInt(hours);
+            let ampm = h >= 12 ? 'PM' : 'AM';
+            h = h % 12 || 12; 
+            return `${h}:${minutes} ${ampm}`;
+        }
+        return timeString;
+    }
+
+    let currentMatchFilter = "active"; 
+
+    function openMatchList(cat, name) {
+        switchView('matches-view');
+        document.getElementById('main-app-name').innerText = name;
+        const render = document.getElementById('match-list-render');
+        
+        const tabsHtml = `
+        <div style="display: flex; background: #1e293b; padding: 6px; border-radius: 12px; margin-bottom: 15px; gap: 6px; position: sticky; top: 0; z-index: 100; border: 1px solid rgba(255,255,255,0.05);">
+            <div onclick="currentMatchFilter='active'; openMatchList('${cat}', '${name}')" style="flex:1; text-align:center; padding:10px; border-radius:8px; font-size:11px; font-weight:bold; cursor:pointer; background:${currentMatchFilter === 'active' ? '#38bdf8' : 'transparent'}; color:${currentMatchFilter === 'active' ? '#000' : '#94a3b8'}; transition: 0.3s;">UPCOMING</div>
+            <div onclick="currentMatchFilter='ongoing'; openMatchList('${cat}', '${name}')" style="flex:1; text-align:center; padding:10px; border-radius:8px; font-size:11px; font-weight:bold; cursor:pointer; background:${currentMatchFilter === 'ongoing' ? '#38bdf8' : 'transparent'}; color:${currentMatchFilter === 'ongoing' ? '#000' : '#94a3b8'}; transition: 0.3s;">ONGOING</div>
+            <div onclick="currentMatchFilter='finished'; openMatchList('${cat}', '${name}')" style="flex:1; text-align:center; padding:10px; border-radius:8px; font-size:11px; font-weight:bold; cursor:pointer; background:${currentMatchFilter === 'finished' ? '#38bdf8' : 'transparent'}; color:${currentMatchFilter === 'finished' ? '#000' : '#94a3b8'}; transition: 0.3s;">RESULTS</div>
+        </div>`;
+
+        if (!document.getElementById('details-modal')) {
+            const modalDiv = document.createElement('div');
+            modalDiv.id = 'details-modal';
+            modalDiv.style = "display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.85); z-index:9999; align-items:center; justify-content:center; padding:20px; backdrop-filter:blur(5px); box-sizing:border-box;";
+            modalDiv.innerHTML = `
+                <div style="background:#1e293b; width:100%; max-width:360px; border-radius:20px; border:1px solid #38bdf8; overflow:hidden; box-shadow:0 10px 30px rgba(0,0,0,0.5); box-sizing:border-box;">
+                    <img id="det-img" src="" style="width:100%; height:140px; object-fit:cover; background:#0f172a; display:block;" onerror="this.src='https://via.placeholder.com/400x140?text=No+Image';">
+                    <div style="padding:20px;">
+                        <h3 id="det-title" style="color:#38bdf8; margin:0 0 10px 0; font-size:15px; text-align:center;">Match Details</h3>
+                        <p style="color:#38bdf8; font-size:11px; font-weight:bold; margin-bottom:5px;">📜 RULES:</p>
+                        <div id="det-rules" style="background:rgba(0,0,0,0.3); padding:10px; border-radius:10px; color:#94a3b8; font-size:11px; max-height:80px; overflow-y:auto; margin-bottom:15px; border:1px solid #334155; white-space: pre-wrap;"></div>
+                        <p style="color:#10b981; font-size:11px; font-weight:bold; border-bottom:1px solid #334155; padding-bottom:5px;">👥 PLAYERS:</p>
+                        <div id="det-players" style="display:grid; grid-template-columns:1fr 1fr; gap:8px; font-size:11px; max-height:120px; overflow-y:auto; margin-top:10px;"></div>
+                        <button onclick="document.getElementById('details-modal').style.display='none'" style="width:100%; margin-top:15px; padding:12px; background:#38bdf8; border:none; border-radius:12px; color:#000; font-weight:bold; cursor:pointer;">CLOSE</button>
+                    </div>
+                </div>`;
+            document.body.appendChild(modalDiv);
+        }
+
+        db.ref('matches').on('value', snap => {
+            render.innerHTML = tabsHtml; 
+            let hasMatches = false;
+            const targetCat = String(cat).toLowerCase().trim();
+
+            snap.forEach(child => {
+                const m = child.val();
+                const matchCat = m.category ? String(m.category).toLowerCase().trim() : "";
+                const mStatus = m.status || "active"; 
+                
+                if(matchCat === targetCat && mStatus === currentMatchFilter) {
+                    hasMatches = true;
+                    const mImg = m.thumbnail || m.imageUrl || m.image || m.img || m.banner || "https://via.placeholder.com/400x160?text=No+Image";
+
+                    let isJoined = (m.participants && m.participants[currentUID]);
+                    const joinedCount = m.participants ? Object.keys(m.participants).length : 0;
+                    const totalSlots = m.slots || 1;
+                    
+                    // Slot % Calculation for Progress Bar
+                    const fillPercentage = Math.min(100, Math.round((joinedCount / totalSlots) * 100));
+
+                    const formattedTime = format12HourTime(m.time);
+
+                    let r1 = m.rankRewards && m.rankRewards.rank1 ? m.rankRewards.rank1 : 0;
+                    let r2 = m.rankRewards && m.rankRewards.rank2 ? m.rankRewards.rank2 : 0;
+                    let r3 = m.rankRewards && m.rankRewards.rank3 ? m.rankRewards.rank3 : 0;
+
+                    render.innerHTML += `
+                    <div class="match-card" onclick="showLocalMatchDetails('${child.key}')">
+                        <div style="width:100%; height:150px; background:#0f172a; position:relative;">
+                            <img src="${mImg}" style="width:100%; height:100%; object-fit:cover; display:block;" onerror="this.src='https://via.placeholder.com/400x160?text=Image+Error';">
+                        </div>
+                        
+                        <div style="padding:15px;">
+                            <div style="display:flex; justify-content:space-between; align-items:center;">
+                                <b style="color:#38bdf8; font-size:14px; letter-spacing:0.5px;">Match #${m.matchId || child.key}</b>
+                                <span style="color:#10b981; font-size:14px; font-weight:800; background:rgba(16, 185, 129, 0.1); padding:4px 10px; border-radius:8px; border:1px solid rgba(16, 185, 129, 0.2);">Win ₹${m.prize}</span>
+                            </div>
+                            
+                            <div style="display:flex; align-items:center; gap:6px; color:#f59e0b; font-size:11px; font-weight:bold; margin-top:8px; background:rgba(245, 158, 11, 0.12); padding:5px 10px; border-radius:6px; width:fit-content; border:1px solid rgba(245, 158, 11, 0.2);">
+                                <i class="fas fa-clock"></i> <span>${formattedTime}</span>
+                            </div>
+
+                            <!-- STYLISH RANK REWARDS DISPLAY -->
+                            <div style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap:6px; margin: 12px 0;">
+                                <div class="rank-box" style="background:rgba(245, 158, 11, 0.1); border:1px solid rgba(245, 158, 11, 0.3);">
+                                    <div style="font-size:9px; color:#f59e0b; font-weight:bold;"><i class="fas fa-medal"></i> 1st RANK</div>
+                                    <div style="font-size:12px; font-weight:800; color:#fff; margin-top:2px;">₹${r1}</div>
+                                </div>
+                                <div class="rank-box" style="background:rgba(203, 213, 225, 0.08); border:1px solid rgba(203, 213, 225, 0.2);">
+                                    <div style="font-size:9px; color:#cbd5e1; font-weight:bold;"><i class="fas fa-medal"></i> 2nd RANK</div>
+                                    <div style="font-size:12px; font-weight:800; color:#fff; margin-top:2px;">₹${r2}</div>
+                                </div>
+                                <div class="rank-box" style="background:rgba(180, 83, 9, 0.1); border:1px solid rgba(180, 83, 9, 0.3);">
+                                    <div style="font-size:9px; color:#f97316; font-weight:bold;"><i class="fas fa-medal"></i> 3rd RANK</div>
+                                    <div style="font-size:12px; font-weight:800; color:#fff; margin-top:2px;">₹${r3}</div>
+                                </div>
+                            </div>
+                            
+                            <!-- MATCH STATS & PROGRESS BAR -->
+                            <div style="background:#090d16; padding:12px; border-radius:12px; font-size:10px; margin:12px 0; border:1px solid rgba(255,255,255,0.05);">
+                                <div style="display:grid; grid-template-columns:1fr 1fr 1fr; text-align:center;">
+                                    <div><span style="color:#64748b; font-weight:bold;">ENTRY FEE</span><br><b style="color:white; font-size:12px;">₹${m.fee}</b></div>
+                                    <div><span style="color:#64748b; font-weight:bold;">MODE</span><br><b style="color:white; font-size:12px;">${m.mode}</b></div>
+                                    <div><span style="color:#64748b; font-weight:bold;">SLOTS</span><br><b style="color:#38bdf8; font-size:12px;">${joinedCount}/${totalSlots}</b></div>
+                                </div>
+
+                                <!-- DOWNLOAD STYLE PROGRESS LINE -->
+                                <div class="progress-bar-container">
+                                    <div class="progress-bar-fill" style="width: ${fillPercentage}%;"></div>
+                                </div>
+                                <div style="display:flex; justify-content:space-between; margin-top:4px; font-size:8px; color:#64748b;">
+                                    <span>Spots Filling Up</span>
+                                    <span>${fillPercentage}% Filled</span>
+                                </div>
+                            </div>
+
+                            ${mStatus === 'active' ? (
+                                isJoined ? 
+                                `<button onclick="event.stopPropagation(); alert('Bhai, tum pehle se join ho!')" style="width:100%; padding:12px; border-radius:10px; background:rgba(16, 185, 129, 0.15); color:#10b981; border:1px solid #10b981; font-weight:bold; letter-spacing:0.5px;">ALREADY JOINED ✓</button>` : 
+                                `<button onclick="event.stopPropagation(); checkPasswordAndOpen('${child.key}', ${m.slots || 48}, ${m.fee}, '${m.password || ''}', '${m.passLink || ''}')" style="width:100%; padding:12px; border-radius:10px; background:linear-gradient(90deg, #38bdf8, #2563eb); color:white; border:none; font-weight:bold; cursor:pointer; box-shadow: 0 4px 12px rgba(56, 189, 248, 0.3);">JOIN NOW</button>`
+                            ) : `<button style="width:100%; padding:12px; border-radius:10px; background:#334155; color:#94a3b8; border:none; font-weight:bold;">${mStatus.toUpperCase()}</button>`}
+                        </div>
+                    </div>`;
+                }
+            });
+            if(!hasMatches) render.innerHTML += `<div style='text-align:center; color:#94a3b8; padding:50px;'>No Matches Found</div>`;
+        });
+    }
+
+    function showLocalMatchDetails(mKey) {
+        db.ref('matches/' + mKey).once('value', s => {
+            const d = s.val();
+            if(d) {
+                const modal = document.getElementById('details-modal');
+                modal.style.display = 'flex';
+                
+                const pImg = d.thumbnail || d.imageUrl || d.image || d.img || d.banner || 'https://via.placeholder.com/400x140?text=No+Image';
+                const imgElement = document.getElementById('det-img');
+                if(imgElement) {
+                    imgElement.src = pImg;
+                    imgElement.style.display = "block";
+                }
+                
+                document.getElementById('det-title').innerText = "Match Details #" + (d.matchId || mKey);
+                document.getElementById('det-rules').innerText = d.rules ? d.rules : "1. No Hack\n2. No Team-up";
+
+                const pList = document.getElementById('det-players');
+                pList.innerHTML = "";
+                if(d.participants) {
+                    Object.values(d.participants).forEach(p => {
+                        pList.innerHTML += `<div style="background:#0f172a; padding:8px; border-radius:8px; border:1px solid #334155; color:#10b981;"><i class="fas fa-user"></i> ${p.name} <span style="float:right; color:#94a3b8;">S-${p.slot}</span></div>`;
+                    });
+                } else {
+                    pList.innerHTML = "<div style='grid-column:1/3; text-align:center; padding:10px; color:#475569;'>No players yet.</div>";
+                }
+            }
+        });
+    }
+
+    function checkPasswordAndOpen(key, total, fee, pass, passLink) {
+        if (pass && pass.trim() !== "") {
+            tempMatchKey = key;
+            tempMatchSlots = total;
+            tempMatchFee = fee;
+            tempMatchPassword = pass.trim();
+            tempMatchPassLink = passLink ? passLink.trim() : "";
+            
+            document.getElementById('input-match-password').value = "";
+            document.getElementById('password-modal').style.display = 'flex';
+        } else {
+            openSlots(key, total, fee);
+        }
+    }
+
+    function openGetPasswordLink() {
+        if (tempMatchPassLink && tempMatchPassLink !== "") {
+            window.open(tempMatchPassLink, '_blank');
+        } else {
+            alert("Is match ke liye koi password link nahi diya gaya hai!");
+        }
+    }
+
+    function verifyAndOpenSlots() {
+        const userEnteredPass = document.getElementById('input-match-password').value.trim();
+        if (!userEnteredPass) {
+            alert("Kripya password darj karein!");
+            return;
+        }
+        if (userEnteredPass === tempMatchPassword) {
+            closePasswordModal();
+            openSlots(tempMatchKey, tempMatchSlots, tempMatchFee);
+        } else {
+            alert("Galat Password! Kripya sahi password dalein.");
+        }
+    }
+
+    function closePasswordModal() {
+        document.getElementById('password-modal').style.display = 'none';
+    }
+
+    function openSlots(key, total, fee) {
+        targetMatchKey = key; targetMatchFee = Number(fee);
+        document.getElementById('slot-modal').style.display = 'flex';
+        const grid = document.getElementById('slot-grid-view');
+        db.ref('matches/' + key + '/bookedSlots').once('value', snap => {
+            grid.innerHTML = "";
+            const booked = snap.val() || {};
+            for(let i=1; i<=total; i++) {
+                const isTaken = booked[i] ? true : false;
+                grid.innerHTML += `<div id="slot-id-${i}" onclick="${isTaken ? '' : `selectThisSlot(${i})`}" style="padding:10px; border-radius:8px; text-align:center; font-size:11px; font-weight:bold; background:${isTaken ? '#ef4444' : '#0f172a'}; color:white; border:1px solid #334155; cursor:pointer;">${i}</div>`;
+            }
+        });
+    }
+
+    function selectThisSlot(i) {
+        if(typeof targetSlot !== 'undefined' && targetSlot) {
+            let prev = document.getElementById('slot-id-'+targetSlot);
+            if(prev) prev.style.background = '#0f172a';
+        }
+        targetSlot = i;
+        document.getElementById('slot-id-'+i).style.background = '#38bdf8';
+        document.getElementById('slot-id-'+i).style.color = '#000';
+    }
+
+    function finalJoinMatch() {
+        const pName = document.getElementById('player-game-name').value;
+        if(!pName || !targetSlot) return alert("Details bharo bhai!");
+        if(userBalance < targetMatchFee) return alert("Paisa kam hai!");
+        const updateData = {};
+        updateData['users/' + currentUID + '/wallet'] = userBalance - targetMatchFee;
+        updateData['matches/' + targetMatchKey + '/participants/' + currentUID] = { name: pName, slot: targetSlot, uid: currentUID };
+        updateData['matches/' + targetMatchKey + '/bookedSlots/' + targetSlot] = currentUID;
+        db.ref().update(updateData).then(() => { alert("Joined! ✅"); closeSlotModal(); });
+    }
+
+    function closeSlotModal() { document.getElementById('slot-modal').style.display = 'none'; targetSlot = null; }
+    
+    function switchView(id) {
+        document.getElementById('gateway-view').style.display = (id === 'gateway-view') ? 'block' : 'none';
+        document.getElementById('games-view').style.display = (id === 'games-view') ? 'block' : 'none';
+        document.getElementById('matches-view').style.display = (id === 'matches-view') ? 'block' : 'none';
+        document.getElementById('back-btn').style.display = (id === 'gateway-view') ? 'none' : 'block';
+    }
+
+    function goBackNow() {
+        if(document.getElementById('matches-view').style.display === 'block') switchView('games-view');
+        else if(document.getElementById('games-view').style.display === 'block') switchView('gateway-view');
+    }
+
+    function openMyJoinSection() { alert("My Join Section Open"); }
+    function openShareMarket() { alert("Stocks Section Open"); }
+    function openwallet() { alert("Wallet Section Open"); }
+    function openprofil() { alert("Profile Section Open"); }
+
+    let autoSlideInterval;
+    function startPromoSlider() {
+        const tray = document.getElementById('promo-tray');
+        if (!tray) return;
+        if (autoSlideInterval) clearInterval(autoSlideInterval);
+        autoSlideInterval = setInterval(() => {
+            const scrollWidth = tray.offsetWidth;
+            const totalWidth = tray.scrollWidth;
+            const currentScroll = tray.scrollLeft;
+            if (currentScroll + scrollWidth >= totalWidth - 5) {
+                tray.scrollTo({ left: 0, behavior: 'smooth' });
+            } else {
+                tray.scrollBy({ left: scrollWidth, behavior: 'smooth' });
+            }
+        }, 3500);
+    }
+</script>
+<div id="my-join-section" style="display: none; padding: 15px; background: #0f172a; min-height: 80vh; padding-bottom: 100px;">
+    <div style="display: flex; align-items: center; margin-bottom: 20px;">
+        <h3 style="color: #38bdf8; font-size: 18px; margin: 0;"><i class="fas fa-ticket-alt"></i> My Participation</h3>
+    </div>
+
+    <div id="my-joined-list-render">
+        </div>
+</div>
+
+<script>
+// --- 1. Open My Joined Matches ---
+function openMyJoinSection() {
+    // switchView ko call karenge jo niche define hai
+    switchView('my-join-section');
+    
+    // Header text change karein (agar aapka common header hai)
+    const headerTitle = document.getElementById('main-app-name');
+    if(headerTitle) headerTitle.innerText = "MY JOINED MATCHES";
+    
+    const render = document.getElementById('my-joined-list-render');
+    render.innerHTML = "<p style='text-align:center; color:#38bdf8; padding-top:50px;'>Loading your slots...</p>";
+
+    // Firebase database se matches check karna
+    db.ref('matches').on('value', (snap) => {
+        render.innerHTML = "";
+        let joinedFound = false;
+
+        if(!snap.exists()) {
+            render.innerHTML = "<p style='text-align:center; color:#475569; margin-top:50px;'>No matches found.</p>";
+            return;
+        }
+
+        snap.forEach((child) => {
+            const m = child.val();
+            
+            // Check: Kya user ne join kiya hai?
+            if (m.participants && m.participants[currentUID]) {
+                joinedFound = true;
+                const myData = m.participants[currentUID];
+
+                // Room Details
+                const roomID = m.roomId || "Upcoming...";
+                const roomPW = m.roomPw || "Upcoming...";
+
+                render.innerHTML += `
+                    <div style="background: #1e293b; border-radius: 20px; padding: 18px; margin-bottom: 20px; border: 1px solid #334155; box-shadow: 0 10px 20px rgba(0,0,0,0.2);">
+                        
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                            <div>
+                                <b style="color: #38bdf8; font-size: 15px;">${m.category || 'Battle Royale'}</b>
+                                <div style="font-size: 10px; color: #94a3b8;">Match ID: #${child.key.substring(0,6)}</div>
+                            </div>
+                            <div style="background: #10b981; color: white; font-size: 10px; padding: 4px 12px; border-radius: 50px; font-weight: bold;">JOINED</div>
+                        </div>
+
+                        <div style="background: #0f172a; border-radius: 15px; padding: 15px; border: 1px dashed #38bdf8; margin-bottom: 15px;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                                <span style="font-size: 12px; color: #94a3b8;">ROOM ID: <b style="color:white; font-size:15px; margin-left:5px;">${roomID}</b></span>
+                                ${m.roomId ? `<i class="fas fa-copy" onclick="copyText('${roomID}')" style="color:#38bdf8; cursor:pointer;"></i>` : ''}
+                            </div>
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <span style="font-size: 12px; color: #94a3b8;">PASSWORD: <b style="color:white; font-size:15px; margin-left:5px;">${roomPW}</b></span>
+                                ${m.roomPw ? `<i class="fas fa-copy" onclick="copyText('${roomPW}')" style="color:#38bdf8; cursor:pointer;"></i>` : ''}
+                            </div>
+                        </div>
+
+                        <div style="display: flex; justify-content: space-between; background: #334155; padding: 10px; border-radius: 10px;">
+                            <div style="font-size: 11px; color: white;">Slot: <b style="color:#38bdf8;">#${myData.slot}</b></div>
+                            <div style="font-size: 11px; color: white;">IGN: <b style="color:white;">${myData.name}</b></div>
+                        </div>
+
+                        <p style="font-size: 9px; color: #ef4444; margin-top: 10px; text-align: center;">
+                            <i class="fas fa-info-circle"></i> ID/PW will be updated 10-15 mins before start.
+                        </p>
+                    </div>`;
+            }
+        });
+
+        if (!joinedFound) {
+            render.innerHTML = `
+                <div style="text-align: center; margin-top: 100px; color: #475569;">
+                    <i class="fas fa-folder-open" style="font-size: 50px; margin-bottom: 15px;"></i>
+                    <p>No matches joined yet!</p>
+                </div>`;
+        }
+    });
+}
+
+// --- 2. Copy Function ---
+function copyText(val) {
+    if(!val || val === "Upcoming...") return;
+    navigator.clipboard.writeText(val).then(() => {
+        alert("Copied: " + val + " ✅");
+    });
+}
+
+// --- 3. MASTER SWITCH VIEW (Isse hi sab open hoga) ---
+function switchView(id) {
+    // Apne app ke saare section IDs yahan likh do
+    const sections = [
+        'gateway-view', 
+        'games-view', 
+        'matches-view', 
+        'my-join-section', 
+        'share-view', 
+        'wallet-view'
+    ];
+
+    sections.forEach(s => {
+        const el = document.getElementById(s);
+        if(el) {
+            el.style.display = (s === id) ? 'block' : 'none';
+        }
+    });
+
+    // Back button handle
+    const backBtn = document.getElementById('back-btn');
+    if(backBtn) {
+        backBtn.style.display = (id === 'gateway-view') ? 'none' : 'block';
+    }
+}
+</script>
+<div id="share-view" style="display: none; padding: 15px; padding-bottom: 100px; background: #0f172a; min-height: 100vh;">
+    
+    <h4 style="color: #38bdf8; font-size: 11px; text-transform: uppercase; margin-bottom: 15px; letter-spacing: 1px;">
+        <i class="fas fa-chart-line"></i> Available Market Shares
+    </h4>
+
+    <!-- Market Rules Box -->
+    <div id="market-rules-box" style="background: #1e293b; border-radius: 12px; padding: 12px; border: 1px solid #eab308; margin-bottom: 15px; display: none;">
+        <b style="color: #eab308; font-size: 11px; display: block; margin-bottom: 5px;"><i class="fas fa-gavel"></i> MARKET RULES:</b>
+        <p id="market-rules-text" style="color: #cbd5e1; font-size: 11px; margin: 0; line-height: 1.4;"></p>
+    </div>
+
+    <div id="market-shares-list" style="display: grid; gap: 15px;">
+        <p style="text-align: center; color: #475569; font-size: 12px;">Market data loading...</p>
+    </div>
+
+    <div style="margin-top: 30px;">
+        <h4 style="color: #10b981; font-size: 11px; text-transform: uppercase; margin-bottom: 12px; letter-spacing: 1px;">
+            <i class="fas fa-wallet"></i> My Active Investments
+        </h4>
+        <div id="my-investments-list" style="display: grid; gap: 12px;"></div>
+    </div>
+</div>
+
+<script>
+// --- 1. OPEN SHARE MARKET ---
+function openShareMarket() {
+    switchView('share-view');
+    
+    const headerTitle = document.getElementById('main-app-name');
+    if(headerTitle) headerTitle.innerText = "LIVE TRADING";
+    
+    // Live Share Data, Rules & Purchase Status
+    db.ref('app_shares').on('value', snap => {
+        const marketList = document.getElementById('market-shares-list');
+        const rulesBox = document.getElementById('market-rules-box');
+        const rulesText = document.getElementById('market-rules-text');
+        marketList.innerHTML = "";
+        
+        if(!snap.exists()){
+            marketList.innerHTML = "<p style='text-align:center; color:#94a3b8;'>Market is closed right now.</p>";
+            rulesBox.style.display = "none";
+            return;
+        }
+
+        const s = snap.val();
+        
+        if(s.rules) {
+            rulesText.innerText = s.rules;
+            rulesBox.style.display = "block";
+        } else {
+            rulesBox.style.display = "none";
+        }
+
+        // Naye khareeddar ke liye real cost calculation (Base Value + Admin Live Profit)
+        const baseValue = Number(s.value || 0);
+        const liveProfit = Number(s.live_profit || 0);
+        const currentMarketPrice = baseValue + liveProfit;
+
+        // Check if current user already purchased share
+        db.ref('purchased_shares/' + currentUID).once('value', userBuySnap => {
+            let isAlreadyPurchased = userBuySnap.exists();
+
+            marketList.innerHTML = `
+                <div style="background: #1e293b; border-radius: 15px; padding: 15px; border: 1px solid #334155; box-shadow: 0 4px 15px rgba(0,0,0,0.2);">
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <div>
+                            <b style="color:#fff; font-size:16px;">Market Share</b><br>
+                            <small style="color:#94a3b8; font-size:10px;">Base: ₹${baseValue} ${liveProfit > 0 ? '+ Trend Profit' : ''}</small>
+                        </div>
+                        <b style="color:#38bdf8; font-size:18px;">₹${currentMarketPrice}</b>
+                    </div>
+                    ${isAlreadyPurchased ? 
+                        `<button disabled style="width:100%; margin-top:12px; padding:12px; background:#064e3b; color:#10b981; border:none; border-radius:8px; font-weight:bold; font-size:12px; cursor:not-allowed;">YOUR PURCHASED ✓</button>` :
+                        `<button onclick="buyMarketShare(${currentMarketPrice}, ${liveProfit})" style="width:100%; margin-top:12px; padding:12px; background:#38bdf8; color:#000; border:none; border-radius:8px; font-weight:bold; font-size:12px; cursor:pointer;">BUY THIS SHARE (₹${currentMarketPrice})</button>`
+                    }
+                </div>
+            `;
+        });
+    });
+
+    loadMyPortfolio();
+}
+
+// --- 2. BUY SHARE LOGIC ---
+function buyMarketShare(realCostPrice, profitAtPurchaseTime) {
+    if(typeof userBalance === 'undefined' || userBalance < realCostPrice) {
+        return alert(`Bhai, balance kam hai! Is share ko kharidne ke liye ₹${realCostPrice} chahiye.`);
+    }
+    
+    let defaultName = (typeof userData !== 'undefined' && userData.name) ? userData.name : "";
+    let userNameInput = prompt("Apna naam darj karein (Enter your name):", defaultName);
+    
+    if(!userNameInput || userNameInput.trim() === "") {
+        return alert("Share kharidne ke liye naam likhna anivarya hai!");
+    }
+
+    if(confirm(`Kya aap ₹${realCostPrice} ki kimat par share ${userNameInput} ke naam se kharidna chahte hain?`)) {
+        const update = {};
+        const newBalance = Number(userBalance) - Number(realCostPrice);
+        
+        let userEmail = (typeof userData !== 'undefined' && userData.email) ? userData.email : (firebase.auth().currentUser ? firebase.auth().currentUser.email : "No Email");
+
+        update['users/' + currentUID + '/wallet'] = newBalance;
+        
+        // Save share data along with purchase-time profit benchmark
+        const shareData = {
+            amount: Number(realCostPrice), // Real cost (e.g. 2011)
+            purchasedProfitLevel: Number(profitAtPurchaseTime), // Profit level when bought (e.g. 11)
+            userName: userNameInput.trim(),
+            email: userEmail,
+            uid: currentUID,
+            time: Date.now(),
+            quantity: 1
+        };
+
+        update['purchased_shares/' + currentUID] = shareData;
+        update['share_holders/' + currentUID] = shareData;
+        
+        db.ref().update(update).then(() => {
+            alert("Share safaltapurvak kharid liya gaya! ✅");
+            openShareMarket();
+        }).catch(err => alert("Error: " + err.message));
+    }
+}
+
+// --- 3. PORTFOLIO MANAGEMENT (SELL LOCK CHECK LOGIC) ---
+function loadMyPortfolio() {
+    db.ref('purchased_shares/' + currentUID).on('value', userSnap => {
+        const container = document.getElementById('my-investments-list');
+        container.innerHTML = "";
+        
+        if(!userSnap.exists()) {
+            container.innerHTML = "<p style='text-align:center; color:#475569; font-size:11px; padding:20px;'>No active investments found.</p>";
+            return;
+        }
+
+        const myShare = userSnap.val();
+        const myPurchaseCost = Number(myShare.amount);
+        const myBoughtProfitLevel = Number(myShare.purchasedProfitLevel || 0);
+
+        db.ref('app_shares').on('value', marketSnap => {
+            if(!marketSnap.exists()) return;
+            const marketData = marketSnap.val();
+            
+            let adminCurrentProfit = Number(marketData.live_profit || 0);
+            let marketStatus = marketData.status || "loss"; 
+            
+            let currentTotal = myPurchaseCost;
+            let statusText = "";
+            let statusColor = "";
+            let isSellAllowed = false;
+
+            // Check if admin added NEW profit AFTER this user bought the share
+            if(marketStatus === "profit" && adminCurrentProfit > myBoughtProfitLevel) {
+                let newProfitEarned = adminCurrentProfit - myBoughtProfitLevel;
+                currentTotal = myPurchaseCost + newProfitEarned;
+                statusText = `New Profit Active: +₹${newProfitEarned}`;
+                statusColor = "#10b981";
+                isSellAllowed = true; // Profit badhne par hi sell allowed
+            } else {
+                currentTotal = myPurchaseCost;
+                statusText = "Holding: Abhi tak naya profit add nahi hua hai (Sell Locked)";
+                statusColor = "#ef4444";
+                isSellAllowed = false; // Lock sell
+            }
+
+            container.innerHTML = `
+                <div style="background: #1e293b; padding: 15px; border-radius: 12px; border: 1px solid #334155;">
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <div>
+                            <small style="color:#94a3b8; font-size:10px;">My Buying Price</small><br>
+                            <b style="color:#fff; font-size:14px;">₹${myPurchaseCost}</b>
+                        </div>
+                        <div>
+                            <small style="color:#94a3b8; font-size:10px;">Current Value</small><br>
+                            <b style="color:${statusColor}; font-size:16px;">₹${currentTotal}</b>
+                        </div>
+                        <button onclick="instantSellToWallet(${currentTotal}, ${isSellAllowed})" 
+                            style="background:${isSellAllowed ? '#38bdf8' : '#334155'}; color:${isSellAllowed ? '#000' : '#94a3b8'}; border:none; padding:8px 15px; border-radius:8px; font-weight:bold; font-size:11px; cursor:${isSellAllowed ? 'pointer' : 'not-allowed'};">
+                            ${isSellAllowed ? 'SELL NOW' : 'LOCKED 🔒'}
+                        </button>
+                    </div>
+                    <div style="margin-top:10px; font-size:11px; color:${statusColor}; font-weight:bold;">
+                        <i class="fas fa-info-circle"></i> ${statusText}
+                    </div>
+                </div>
+            `;
+        });
+    });
+}
+
+// --- 4. SELL LOGIC ---
+function instantSellToWallet(totalReturnAmt, isSellAllowed) {
+    if(!isSellAllowed) {
+        return alert("⚠️ Aap abhi share sell nahi kar sakte! Jab tak Admin aapke buying price ke upar naya profit add nahi karta, tab tak sell locked rahega.");
+    }
+
+    if(confirm(`Bhai, ₹${totalReturnAmt} aapke wallet me add ho jayenge. Confirm?`)) {
+        const update = {};
+        const newBalance = Number(userBalance) + Number(totalReturnAmt);
+        
+        update['users/' + currentUID + '/wallet'] = newBalance;
+        update['purchased_shares/' + currentUID] = null;
+        update['share_holders/' + currentUID] = null;
+
+        db.ref().update(update).then(() => {
+            alert("Success! Total amount added to wallet and share sold. 💰");
+            openShareMarket();
+        }).catch(err => alert("Error: " + err.message));
+    }
+}
+</script>
+
+
+<div id="wallet-view" class="app-section" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:#0f172a; z-index:9999; overflow-y:auto; padding:15px; padding-bottom:100px; box-sizing:border-box;">
+    
+    <div onclick="document.getElementById('wallet-view').style.display='none';" style="color:#38bdf8; margin-bottom:20px; cursor:pointer; font-size:16px; padding:10px 0;">
+        <i class="fas fa-arrow-left"></i> Back to Home
+    </div>
+
+    <div style="background: linear-gradient(135deg, #1e293b, #0f172a); padding: 30px 20px; border-radius: 25px; border: 1px solid #334155; text-align: center; box-shadow: 0 10px 25px rgba(0,0,0,0.3);">
+        <p style="color: #94a3b8; font-size: 14px; margin:0;">Total Balance</p>
+        <h1 style="color: #fff; font-size: 42px; margin: 10px 0;">₹<span id="display-balance">0</span></h1>
+        
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 20px;">
+            <button onclick="openDeposit()" style="background: #10b981; color: white; border: none; padding: 12px; border-radius: 12px; font-weight: bold; cursor: pointer;">
+                <i class="fas fa-plus-circle"></i> ADD MONEY
+            </button>
+            <button onclick="openWithdraw()" style="background: #3b82f6; color: white; border: none; padding: 12px; border-radius: 12px; font-weight: bold; cursor: pointer;">
+                <i class="fas fa-wallet"></i> WITHDRAW
+            </button>
+        </div>
+    </div>
+
+    <div style="margin-top: 30px;">
+        <h4 style="color: #38bdf8; font-size: 12px; text-transform: uppercase; letter-spacing: 1px;">Request History</h4>
+        <div id="wallet-history-container" style="display: grid; gap: 10px; margin-top: 10px;"></div>
+    </div>
+</div>
+<div id="deposit-modal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.98); z-index:10001; padding:20px; box-sizing:border-box; overflow-y:auto; backdrop-filter: blur(8px);">
+    <div style="background:#1e293b; padding:25px; border-radius:25px; border:1px solid #10b981; max-width:400px; margin: auto; color: white; text-align: center; box-shadow: 0 15px 35px rgba(0,0,0,0.5);">
+        
+        <div id="d-step-select">
+            <h3 style="color:#10b981; margin-top:0;">Add Money</h3>
+            <p style="font-size: 13px; color: #94a3b8; margin-bottom: 20px;">Choose Payment Method</p>
+            
+            <div onclick="showUpiFlow()" style="background:#0f172a; padding:15px; border-radius:15px; margin-bottom:12px; border:1px solid #334155; cursor:pointer; display:flex; align-items:center; gap:12px;">
+                <div style="background:rgba(56,189,248,0.1); padding:10px; border-radius:10px;"><i class="fas fa-university" style="color:#38bdf8;"></i></div>
+                <div style="text-align:left;"><b style="display:block; font-size:14px;">Direct UPI App</b><small style="color:#64748b;">PhonePe, GPay, Paytm</small></div>
+            </div>
+
+            <div onclick="showRedeemFlow()" style="background:#0f172a; padding:15px; border-radius:15px; border:1px solid #334155; cursor:pointer; display:flex; align-items:center; gap:12px;">
+                <div style="background:rgba(245,158,11,0.1); padding:10px; border-radius:10px;"><i class="fas fa-gift" style="color:#f59e0b;"></i></div>
+                <div style="text-align:left;"><b style="display:block; font-size:14px;">Redeem Code</b><small style="color:#64748b;">Instant Code Entry</small></div>
+            </div>
+        </div>
+
+        <div id="d-step-1" style="display:none;">
+            <h3 style="color:#38bdf8;">Enter Amount</h3>
+            <input type="number" id="d-amt-input" placeholder="Min ₹10" style="width:100%; padding:15px; margin-bottom:15px; background:#0f172a; border:1px solid #334155; border-radius:12px; color:white; text-align:center;">
+            <button onclick="checkStep1()" style="width:100%; background:#10b981; border:none; padding:15px; border-radius:12px; color:white; font-weight:bold;">NEXT</button>
+        </div>
+
+        <div id="d-step-2" style="display:none;">
+            <img id="admin-qr-img" src="" style="width:180px; height:180px; border:2px solid white; border-radius:15px; margin-bottom:10px;">
+            <p style="font-size:14px;">UPI ID: <b id="admin-upi-text" style="color:#38bdf8;"></b></p>
+            <button onclick="document.getElementById('d-step-2').style.display='none'; document.getElementById('d-step-3').style.display='block';" style="width:100%; background:#3b82f6; border:none; padding:15px; border-radius:12px; color:white; font-weight:bold;">PAYMENT DONE</button>
+        </div>
+
+        <div id="d-step-3" style="display:none;">
+            <h3 style="color:#10b981;">Upload Proof</h3>
+            <input type="text" id="d-img-url" placeholder="Paste Screenshot Link" style="width:100%; padding:15px; margin-bottom:15px; background:#0f172a; border:1px solid #334155; border-radius:12px; color:white;">
+            <button onclick="submitDepositRequest()" style="width:100%; background:#10b981; border:none; padding:15px; border-radius:12px; color:white; font-weight:bold;">SUBMIT REQUEST</button>
+        </div>
+
+        <div id="d-step-redeem" style="display:none;">
+            <h3 style="color:#f59e0b;">Redeem Code</h3>
+            <input type="text" id="redeem-code-input" placeholder="Paste Code Here" style="width:100%; padding:15px; margin-bottom:10px; background:#0f172a; border:1px solid #334155; border-radius:12px; color:white; text-align:center; font-family:monospace;">
+            <input type="number" id="redeem-amt-input" placeholder="Code Amount (₹)" style="width:100%; padding:15px; margin-bottom:15px; background:#0f172a; border:1px solid #334155; border-radius:12px; color:white; text-align:center;">
+            <button onclick="submitRedeemRequest()" style="width:100%; background:#f59e0b; border:none; padding:15px; border-radius:12px; color:white; font-weight:bold;">SUBMIT CODE</button>
+        </div>
+        
+        <button onclick="closeWalletModals()" style="width:100%; background:transparent; color:#ef4444; border:none; margin-top:15px; cursor:pointer; font-size:13px;">✕ Cancel</button>
+    </div>
+</div>
+<div id="withdraw-modal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.98); z-index:10001; padding:20px; box-sizing:border-box; overflow-y:auto; backdrop-filter: blur(8px);">
+    <div style="background:#1e293b; padding:25px; border-radius:25px; border:1px solid #3b82f6; max-width:400px; margin: auto; color: white; text-align: center; box-shadow: 0 15px 35px rgba(0,0,0,0.5);">
+        
+        <div id="w-step-1">
+            <h3 style="color:#3b82f6; margin-top:0;">Withdraw Money</h3>
+            <p style="font-size: 12px; color: #94a3b8; margin-bottom: 20px;">Enter the amount you want to take out</p>
+            <input type="number" id="w-amt-input" placeholder="Min ₹100" style="width:100%; padding:15px; background:#0f172a; border:1px solid #334155; border-radius:12px; color:white; font-size:18px; text-align:center;">
+            <button onclick="goToWithdrawStep2()" style="width:100%; background:#3b82f6; color:white; padding:15px; border:none; border-radius:12px; font-weight:bold; margin-top:20px; cursor:pointer;">NEXT</button>
+        </div>
+
+        <div id="w-step-select" style="display:none;">
+            <h3 style="color:#3b82f6;">Select Method</h3>
+            <div onclick="showWithdrawFinal('UPI')" style="background:#0f172a; padding:15px; border-radius:15px; margin-bottom:12px; border:1px solid #334155; cursor:pointer; display:flex; align-items:center; gap:12px;">
+                <div style="background:rgba(56,189,248,0.1); padding:10px; border-radius:10px;"><i class="fas fa-university" style="color:#38bdf8;"></i></div>
+                <div style="text-align:left;"><b style="display:block; font-size:14px;">UPI Transfer</b><small style="color:#64748b;">PhonePe, GPay, Paytm</small></div>
+            </div>
+            <div onclick="showWithdrawFinal('Redeem Code')" style="background:#0f172a; padding:15px; border-radius:15px; border:1px solid #334155; cursor:pointer; display:flex; align-items:center; gap:12px;">
+                <div style="background:rgba(245,158,11,0.1); padding:10px; border-radius:10px;"><i class="fas fa-gift" style="color:#f59e0b;"></i></div>
+                <div style="text-align:left;"><b style="display:block; font-size:14px;">Redeem Code</b><small style="color:#64748b;">Get Google Play Code</small></div>
+            </div>
+        </div>
+
+        <div id="w-step-final" style="display:none;">
+            <h3 id="w-final-title" style="color:#10b981;">Confirm Details</h3>
+            
+            <div id="upi-input-box" style="display:none;">
+                <label style="display:block; text-align:left; font-size:11px; color:#94a3b8; margin-bottom:5px;">Enter UPI ID</label>
+                <input type="text" id="w-upi-input" placeholder="yourname@ybl" style="width:100%; padding:15px; background:#0f172a; border:1px solid #334155; border-radius:12px; color:white;">
+            </div>
+
+            <div id="redeem-info-box" style="display:none;">
+                <p style="background:rgba(245,158,11,0.1); color:#f59e0b; padding:10px; border-radius:10px; font-size:12px; margin-bottom:10px;">Aapka Redeem Code Admin check karke WhatsApp par bhej dega.</p>
+                <label style="display:block; text-align:left; font-size:11px; color:#94a3b8; margin-bottom:5px;">WhatsApp Number</label>
+                <input type="number" id="w-whatsapp-input" placeholder="Enter WhatsApp Number" style="width:100%; padding:15px; background:#0f172a; border:1px solid #334155; border-radius:12px; color:white; text-align:center;">
+            </div>
+
+            <button onclick="confirmWithdrawal()" style="width:100%; background:#10b981; color:white; padding:15px; border:none; border-radius:12px; font-weight:bold; margin-top:20px; cursor:pointer;">CONFIRM WITHDRAW</button>
+        </div>
+        
+        <button onclick="closeWalletModals()" style="width:100%; background:transparent; color:#ef4444; border:none; margin-top:15px; cursor:pointer; font-size:13px;">✕ Cancel</button>
+    </div>
+</div>
+
+<script>
+// Core Helpers
+function openwallet() {
+    document.querySelectorAll('.app-section').forEach(s => s.style.display = 'none');
+    document.getElementById('wallet-view').style.display = 'block';
+    const user = firebase.auth().currentUser;
+    if(user) {
+        db.ref('users/' + user.uid + '/wallet').on('value', (snap) => {
+            document.getElementById('display-balance').innerText = snap.val() || 0;
+        });
+        loadWalletHistory();
+    }
+}
+
+function closeWalletModals() {
+    document.getElementById('deposit-modal').style.display = 'none';
+    document.getElementById('withdraw-modal').style.display = 'none';
+    document.getElementById('d-step-1').style.display = 'block';
+    document.getElementById('d-step-2').style.display = 'none';
+    document.getElementById('d-step-3').style.display = 'none';
+}
+
+// --- NEW DEPOSIT LOGIC ---
+
+function openDeposit() {
+    db.ref('AppSettings').once('value', (snap) => {
+        if(snap.exists()) {
+            document.getElementById('admin-qr-img').src = snap.val().qrCode || "";
+            document.getElementById('admin-upi-text').innerText = snap.val().upiId || "N/A";
+            document.getElementById('deposit-modal').style.display = 'block';
+            resetSteps();
+        }
+    });
+}
+
+function resetSteps() {
+    document.getElementById('d-step-select').style.display = 'block';
+    document.getElementById('d-step-1').style.display = 'none';
+    document.getElementById('d-step-2').style.display = 'none';
+    document.getElementById('d-step-3').style.display = 'none';
+    document.getElementById('d-step-redeem').style.display = 'none';
+}
+
+function showUpiFlow() {
+    document.getElementById('d-step-select').style.display = 'none';
+    document.getElementById('d-step-1').style.display = 'block';
+}
+
+function showRedeemFlow() {
+    document.getElementById('d-step-select').style.display = 'none';
+    document.getElementById('d-step-redeem').style.display = 'block';
+}
+
+function checkStep1() {
+    const amt = document.getElementById('d-amt-input').value;
+    if(!amt || amt < 10) return alert("Minimum 10 rupaye daalein!");
+    document.getElementById('d-step-1').style.display = 'none';
+    document.getElementById('d-step-2').style.display = 'block';
+}
+
+// UPI Request Submit
+function submitDepositRequest() {
+    const amt = document.getElementById('d-amt-input').value;
+    const imgUrl = document.getElementById('d-img-url').value;
+    const user = firebase.auth().currentUser;
+
+    if(!imgUrl.startsWith('http')) return alert("Valid Screenshot URL daalein!");
+
+    const depositData = {
+        title: "Deposit Request",
+        amount: Number(amt),
+        screenshot: imgUrl,
+        userEmail: user.email || "N/A",
+        status: "pending",
+        time: Date.now(),
+        date: new Date().toLocaleString()
+    };
+
+    db.ref('notifications/' + user.uid).push(depositData).then(() => {
+        alert("Request bhej di gayi hai! ✅");
+        closeWalletModals();
+        document.getElementById('d-amt-input').value = "";
+        document.getElementById('d-img-url').value = "";
+    });
+}
+
+
+    // --- Fix: User App Redeem Code Submit Logic ---
+function submitRedeemRequest() {
+    const code = document.getElementById('redeem-code-input').value;
+    const amt = Number(document.getElementById('redeem-amt-input').value);
+    const user = firebase.auth().currentUser;
+
+    if(!code || code.length < 5) return alert("Sahi Redeem Code daalein!");
+    if(!amt || amt < 10) return alert("Minimum ₹10 amount daalein!");
+
+    // यह डेटा Admin App के 'Redeem Code Requests' सेक्शन के लिए है
+    const redeemData = {
+        userEmail: user.email || "N/A",
+        userId: user.uid,
+        redeemCode: code,
+        amount: amt,
+        status: "pending",
+        time: Date.now(),
+        date: new Date().toLocaleString()
+    };
+
+    // 1. Admin App के 'redeemRequests' पाथ पर डेटा भेजें (ताकि नए सेक्शन में दिखे)
+    const newRef = db.ref('redeemRequests').push();
+    const requestKey = newRef.key;
+
+    newRef.set(redeemData).then(() => {
+        
+        // 2. यूजर की अपनी 'notifications' में भी डालें (ताकि उसे History में दिखे)
+        // ध्यान दें: इसका टाइटल 'Redeem Code Request' रखें ताकि ये UPI वाले में मिक्स न हो
+        db.ref('notifications/' + user.uid + '/' + requestKey).set({
+            title: "Redeem Code Request", 
+            amount: amt,
+            redeemCode: code,
+            status: "pending",
+            date: redeemData.date,
+            time: redeemData.time
+        });
+
+        alert("Redeem Code submit ho gaya! Admin naye section me check karega. ✅");
+        closeWalletModals();
+        
+        // Input fields साफ़ करें
+        document.getElementById('redeem-code-input').value = "";
+        document.getElementById('redeem-amt-input').value = "";
+    }).catch(err => alert("Error: " + err.message));
+}
+
+
+// Modal Close Fix
+function closeWalletModals() {
+    document.getElementById('deposit-modal').style.display = 'none';
+    if(document.getElementById('withdraw-modal')) document.getElementById('withdraw-modal').style.display = 'none';
+    resetSteps();
+}
+
+let selectedWithdrawMethod = "";
+
+function openWithdraw() {
+    document.getElementById('withdraw-modal').style.display = 'block';
+    resetWithdrawSteps();
+}
+
+function resetWithdrawSteps() {
+    document.getElementById('w-step-1').style.display = 'block';
+    document.getElementById('w-step-select').style.display = 'none';
+    document.getElementById('w-step-final').style.display = 'none';
+}
+
+function goToWithdrawStep2() {
+    const amt = Number(document.getElementById('w-amt-input').value);
+    const bal = Number(document.getElementById('display-balance').innerText);
+    if(amt < 100) return alert("Minimum withdrawal ₹100");
+    if(amt > bal) return alert("Insufficient balance!");
+    
+    document.getElementById('w-step-1').style.display = 'none';
+    document.getElementById('w-step-select').style.display = 'block';
+}
+
+function showWithdrawFinal(method) {
+    selectedWithdrawMethod = method;
+    document.getElementById('w-step-select').style.display = 'none';
+    document.getElementById('w-step-final').style.display = 'block';
+    document.getElementById('w-final-title').innerText = method + " Details";
+
+    if(method === 'UPI') {
+        document.getElementById('upi-input-box').style.display = 'block';
+        document.getElementById('redeem-info-box').style.display = 'none';
+    } else {
+        document.getElementById('upi-input-box').style.display = 'none';
+        document.getElementById('redeem-info-box').style.display = 'block';
+    }
+}
+// Global variable (sirf ek baar declare karein)
+var currentWithdrawMethod = ""; 
+
+function openWithdraw() {
+    document.getElementById('withdraw-modal').style.display = 'block';
+    resetWithdrawSteps();
+}
+
+function resetWithdrawSteps() {
+    document.getElementById('w-step-1').style.display = 'block';
+    document.getElementById('w-step-select').style.display = 'none';
+    document.getElementById('w-step-final').style.display = 'none';
+}
+
+function goToWithdrawStep2() {
+    const amt = Number(document.getElementById('w-amt-input').value);
+    const bal = Number(document.getElementById('display-balance').innerText);
+    if(amt < 100) return alert("Minimum withdrawal ₹100");
+    if(amt > bal) return alert("Insufficient balance!");
+    
+    document.getElementById('w-step-1').style.display = 'none';
+    document.getElementById('w-step-select').style.display = 'block';
+}
+
+function showWithdrawFinal(method) {
+    currentWithdrawMethod = method; // Method store karna
+    document.getElementById('w-step-select').style.display = 'none';
+    document.getElementById('w-step-final').style.display = 'block';
+    document.getElementById('w-final-title').innerText = method + " Details";
+
+    if(method === 'UPI') {
+        document.getElementById('upi-input-box').style.display = 'block';
+        document.getElementById('redeem-info-box').style.display = 'none';
+    } else {
+        document.getElementById('upi-input-box').style.display = 'none';
+        document.getElementById('redeem-info-box').style.display = 'block';
+    }
+}
+
+function confirmWithdrawal() {
+    const amt = Number(document.getElementById('w-amt-input').value);
+    const upi = document.getElementById('w-upi-input').value;
+    const whatsapp = document.getElementById('w-whatsapp-input').value;
+    const user = firebase.auth().currentUser;
+
+    if(currentWithdrawMethod === 'UPI' && !upi) return alert("Please enter UPI ID!");
+    if(currentWithdrawMethod === 'Redeem Code' && (!whatsapp || whatsapp.length < 10)) {
+        return alert("Please enter valid 10-digit WhatsApp Number!");
+    }
+
+    const withdrawData = {
+        userName: user.displayName || "User",
+        userEmail: user.email,
+        method: currentWithdrawMethod,
+        // payId me UPI ya WhatsApp jayega
+        payId: currentWithdrawMethod === 'UPI' ? upi : whatsapp, 
+        amount: amt,
+        status: "pending",
+        date: new Date().toLocaleString(),
+        time: Date.now(),
+        userId: user.uid
+    };
+
+    const newRef = db.ref('withdrawals').push(); 
+    const requestKey = newRef.key;
+
+    newRef.set(withdrawData).then(() => {
+        // User History
+        db.ref('notifications/' + user.uid + '/' + requestKey).set({
+            title: "Withdrawal Request (" + currentWithdrawMethod + ")",
+            amount: amt,
+            status: "pending",
+            date: withdrawData.date,
+            time: withdrawData.time
+        });
+
+        // Balance Cut
+        db.ref('users/' + user.uid + '/wallet').transaction((c) => (c || 0) - amt);
+        
+        alert("Success! Request Sent. ✅");
+        closeWalletModals();
+        
+        // Form Clear
+        document.getElementById('w-upi-input').value = "";
+        document.getElementById('w-whatsapp-input').value = "";
+        document.getElementById('w-amt-input').value = "";
+    }).catch((error) => {
+        alert("Error: " + error.message);
+    });
+}
+
+
+
+// History
+function loadWalletHistory() {
+    const user = firebase.auth().currentUser;
+    const container = document.getElementById('wallet-history-container');
+    db.ref('notifications/' + user.uid).on('value', (snap) => {
+        container.innerHTML = "";
+        snap.forEach(child => {
+            const d = child.val();
+            if(d.title.includes("Request")) {
+                let color = d.status === 'complete' ? '#10b981' : (d.status === 'reject' ? '#ef4444' : '#f59e0b');
+                container.innerHTML = `
+                    <div style="background:#1e293b; padding:15px; border-radius:15px; border:1px solid #334155; margin-bottom:10px;">
+                        <b style="color:#fff;">${d.title === "Deposit Request" ? "Add Money" : "Withdraw"} ₹${d.amount}</b>
+                        <p style="font-size:10px; color:#94a3b8;">${d.date}</p>
+                        <span style="color:${color}; font-weight:bold;">${d.status.toUpperCase()}</span>
+                    </div>
+                ` + container.innerHTML;
+            }
+        });
+    });
+}
+// --- USER APP LOGIC (PASTE AT THE VERY BOTTOM OF USER SCRIPT) ---
+(function() {
+    let remoteCtrl = { depUpi: 'on', depRed: 'on', witUpi: 'on', witRed: 'on' };
+
+    db.ref('AppControls').on('value', snap => {
+        if(snap.exists()) remoteCtrl = snap.val();
+    });
+
+    // Overriding UPI & Redeem Flows
+    const oldShowUpiFlow = showUpiFlow;
+    const oldShowRedeemFlow = showRedeemFlow;
+    const oldGoToWithdrawStep2 = goToWithdrawStep2;
+
+    // 1. Deposit UPI Block
+    showUpiFlow = function() {
+        if(remoteCtrl.depUpi === 'off') {
+            alert("⚠️ UPI Deposit is currently BLOCKED by Admin.");
+        } else {
+            oldShowUpiFlow();
+        }
+    };
+
+    // 2. Deposit Redeem Block
+    showRedeemFlow = function() {
+        if(remoteCtrl.depRed === 'off') {
+            alert("⚠️ Redeem Code Deposit is currently BLOCKED by Admin.");
+        } else {
+            oldShowRedeemFlow();
+        }
+    };
+
+    // 3. Withdrawal Logic (Simple Override for Demo)
+    // Note: Since your Withdrawal code is simple, we check before going to step 2
+    goToWithdrawStep2 = function() {
+        // We check current states before proceeding
+        if(remoteCtrl.witUpi === 'off' && remoteCtrl.witRed === 'off') {
+            alert("⚠️ All Withdrawal methods are currently BLOCKED.");
+            return;
+        }
+        oldGoToWithdrawStep2();
+    };
+})();
+
+</script>
+<div id="profile-view" class="app-section" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #0f172a; z-index: 10000; overflow-y: auto; padding: 20px; box-sizing: border-box; font-family: 'Poppins', sans-serif;">
+    
+    <div onclick="document.getElementById('profile-view').style.display='none';" style="color: #38bdf8; margin-bottom: 25px; cursor: pointer; font-weight: bold; display: flex; align-items: center; gap: 10px; font-size: 14px; letter-spacing: 1px;">
+        <i class="fas fa-arrow-left"></i> BACK TO DASHBOARD
+    </div>
+
+    <div style="text-align: center; margin-bottom: 30px; background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%); padding: 20px; border-radius: 20px; border: 1px solid #1e293b;">
+        <div style="position: relative; display: inline-block;">
+            <img id="p-icon-img" src="https://cdn-icons-png.flaticon.com/512/3135/3135715.png" style="width: 100px; height: 100px; border-radius: 50%; border: 3px solid #38bdf8; object-fit: cover; background: #1e293b; box-shadow: 0 0 15px rgba(56, 189, 248, 0.2);">
+            <label for="p-icon-input" style="position: absolute; bottom: 0; right: 0; background: #38bdf8; color: #000; width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; border: 2px solid #0f172a; box-shadow: 0 4px 6px rgba(0,0,0,0.3);">
+                <i class="fas fa-camera" style="font-size: 13px;"></i>
+            </label>
+            <input type="file" id="p-icon-input" accept="image/*" style="display: none;" onchange="uploadProfileIcon(this)">
+        </div>
+        <h2 id="p-display-name" style="color: white; margin: 15px 0 5px 0; font-size: 22px; text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px;">Loading...</h2>
+        <p id="p-display-email" style="color: #94a3b8; font-size: 13px; margin: 0; letter-spacing: 0.5px;">email@example.com</p>
+    </div>
+
+    <div style="display: grid; gap: 12px; margin-bottom: 25px;">
+        
+        <div onclick="openSubPage('sub-my-profile')" style="background: #1e293b; padding: 16px; border-radius: 14px; border: 1px solid #334155; display: flex; justify-content: space-between; align-items: center; cursor: pointer;">
+            <div style="display: flex; align-items: center; gap: 15px; color: white; font-weight: 500;">
+                <i class="fas fa-user-cog" style="color: #38bdf8; width: 20px; font-size: 16px;"></i>
+                <span>My Profile Settings</span>
+            </div>
+            <i class="fas fa-chevron-right" style="color: #64748b; font-size: 14px;"></i>
+        </div>
+
+        <div onclick="openSubPage('sub-support')" style="background: #1e293b; padding: 16px; border-radius: 14px; border: 1px solid #334155; display: flex; justify-content: space-between; align-items: center; cursor: pointer;">
+            <div style="display: flex; align-items: center; gap: 15px; color: white; font-weight: 500;">
+                <i class="fas fa-headset" style="color: #22c55e; width: 20px; font-size: 16px;"></i>
+                <span>Customer Support</span>
+            </div>
+            <i class="fas fa-chevron-right" style="color: #64748b; font-size: 14px;"></i>
+        </div>
+
+        <div onclick="openSubPage('sub-about')" style="background: #1e293b; padding: 16px; border-radius: 14px; border: 1px solid #334155; display: flex; justify-content: space-between; align-items: center; cursor: pointer;">
+            <div style="display: flex; align-items: center; gap: 15px; color: white; font-weight: 500;">
+                <i class="fas fa-info-circle" style="color: #38bdf8; width: 20px; font-size: 16px;"></i>
+                <span>About Us</span>
+            </div>
+            <i class="fas fa-chevron-right" style="color: #64748b; font-size: 14px;"></i>
+        </div>
+
+        <div onclick="openSubPage('sub-terms')" style="background: #1e293b; padding: 16px; border-radius: 14px; border: 1px solid #334155; display: flex; justify-content: space-between; align-items: center; cursor: pointer;">
+            <div style="display: flex; align-items: center; gap: 15px; color: white; font-weight: 500;">
+                <i class="fas fa-file-contract" style="color: #38bdf8; width: 20px; font-size: 16px;"></i>
+                <span>Terms & Conditions</span>
+            </div>
+            <i class="fas fa-chevron-right" style="color: #64748b; font-size: 14px;"></i>
+        </div>
+
+        <div onclick="openSubPage('sub-privacy')" style="background: #1e293b; padding: 16px; border-radius: 14px; border: 1px solid #334155; display: flex; justify-content: space-between; align-items: center; cursor: pointer;">
+            <div style="display: flex; align-items: center; gap: 15px; color: white; font-weight: 500;">
+                <i class="fas fa-shield-alt" style="color: #38bdf8; width: 20px; font-size: 16px;"></i>
+                <span>Privacy Policy</span>
+            </div>
+            <i class="fas fa-chevron-right" style="color: #64748b; font-size: 14px;"></i>
+        </div>
+
+        <div onclick="openSubPage('sub-notice')" style="background: #1e293b; padding: 16px; border-radius: 14px; border: 1px solid #334155; display: flex; justify-content: space-between; align-items: center; cursor: pointer;">
+            <div style="display: flex; align-items: center; gap: 15px; color: white; font-weight: 500;">
+                <i class="fas fa-exclamation-triangle" style="color: #f59e0b; width: 20px; font-size: 16px;"></i>
+                <span>Important Notice</span>
+            </div>
+            <i class="fas fa-chevron-right" style="color: #64748b; font-size: 14px;"></i>
+        </div>
+
+    </div>
+
+    <button onclick="handleLogout()" style="width: 100%; background: rgba(239, 68, 68, 0.1); color: #ef4444; border: 1px solid #ef4444; padding: 14px; border-radius: 12px; font-weight: bold; margin-top: 15px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px;">
+        <i class="fas fa-sign-out-alt"></i> LOGOUT FROM APP
+    </button>
+</div>
+
+
+<div id="sub-my-profile" class="profile-sub-page" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #0f172a; z-index: 10001; padding: 20px; box-sizing: border-box; overflow-y: auto;">
+    <div onclick="closeSubPage('sub-my-profile')" style="color: #38bdf8; margin-bottom: 25px; cursor: pointer; font-weight: bold; display: flex; align-items: center; gap: 10px;"><i class="fas fa-arrow-left"></i> BACK</div>
+    <h2 style="color: white; margin-bottom: 20px;">Edit Profile</h2>
+    
+    <div style="display: grid; gap: 15px; margin-bottom: 25px;">
+        <div style="background: #1e293b; padding: 15px; border-radius: 15px; border: 1px solid #334155;">
+            <label style="color: #38bdf8; font-size: 10px; text-transform: uppercase; font-weight: bold;">Full Name</label>
+            <div style="display: flex; gap: 10px; margin-top: 5px;">
+                <input type="text" id="p-fname" placeholder="First Name" style="width: 50%; background: transparent; border: none; color: white; border-bottom: 1px solid #334155; padding: 5px; outline: none;">
+                <input type="text" id="p-lname" placeholder="Last Name" style="width: 50%; background: transparent; border: none; color: white; border-bottom: 1px solid #334155; padding: 5px; outline: none;">
+            </div>
+        </div>
+        <div style="background: #1e293b; padding: 15px; border-radius: 15px; border: 1px solid #334155;">
+            <label style="color: #38bdf8; font-size: 10px; text-transform: uppercase; font-weight: bold;">Username</label>
+            <input type="text" id="p-username" placeholder="Username" style="width: 100%; background: transparent; border: none; color: white; margin-top: 5px; border-bottom: 1px solid #334155; outline: none;">
+        </div>
+        <div style="background: #1e293b; padding: 15px; border-radius: 15px; border: 1px solid #334155;">
+            <label style="color: #38bdf8; font-size: 10px; text-transform: uppercase; font-weight: bold;">Phone Number</label>
+            <input type="text" id="p-phone" placeholder="Phone Number" style="width: 100%; background: transparent; border: none; color: white; margin-top: 5px; border-bottom: 1px solid #334155; outline: none;">
+        </div>
+        <div style="background: #1e293b; padding: 15px; border-radius: 15px; border: 1px solid #334155;">
+            <label style="color: #38bdf8; font-size: 10px; text-transform: uppercase; font-weight: bold;">Password</label>
+            <input type="text" id="p-pass" placeholder="Password" style="width: 100%; background: transparent; border: none; color: white; margin-top: 5px; border-bottom: 1px solid #334155; outline: none;">
+        </div>
+    </div>
+    <button onclick="updateUserProfile()" style="width: 100%; background: #38bdf8; color: #000; border: none; padding: 16px; border-radius: 12px; font-weight: bold; cursor: pointer;">SAVE CHANGES</button>
+</div>
+
+<div id="sub-support" class="profile-sub-page" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #0f172a; z-index: 10001; padding: 20px; box-sizing: border-box; overflow-y: auto;">
+    <div onclick="closeSubPage('sub-support')" style="color: #38bdf8; margin-bottom: 25px; cursor: pointer; font-weight: bold; display: flex; align-items: center; gap: 10px;"><i class="fas fa-arrow-left"></i> BACK</div>
+    <h2 style="color: white; margin-bottom: 10px;">Help & Support</h2>
+    <p style="color: #94a3b8; font-size: 14px; margin-bottom: 25px;">Bhai, kisi bhi samasya ke liye humse neeche diye gaye tareeqon se sampark karein:</p>
+    
+    <div style="display: grid; gap: 15px;">
+        <a id="user-support-wa-link" href="https://wa.me/919999999999" target="_blank" style="text-decoration: none; background: #1e293b; padding: 16px; border-radius: 14px; border: 1px solid #334155; display: flex; align-items: center; gap: 15px; color: white;">
+            <i class="fab fa-whatsapp" style="color: #22c55e; font-size: 24px;"></i>
+            <div>
+                <div style="font-weight: bold;">Chat on WhatsApp</div>
+                <div style="font-size: 12px; color: #94a3b8;">Instant Support (10 AM - 8 PM)</div>
+            </div>
+        </a>
+        <a id="user-support-email-link" href="mailto:support@example.com" style="text-decoration: none; background: #1e293b; padding: 16px; border-radius: 14px; border: 1px solid #334155; display: flex; align-items: center; gap: 15px; color: white;">
+            <i class="fas fa-envelope" style="color: #ea4335; font-size: 24px;"></i>
+            <div>
+                <div style="font-weight: bold;">Email Us</div>
+                <div id="user-support-email-text" style="font-size: 12px; color: #94a3b8;">support@example.com</div>
+            </div>
+        </a>
+    </div>
+</div>
+
+<div id="sub-about" class="profile-sub-page" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #0f172a; z-index: 10001; padding: 20px; box-sizing: border-box; overflow-y: auto;">
+    <div onclick="closeSubPage('sub-about')" style="color: #38bdf8; margin-bottom: 25px; cursor: pointer; font-weight: bold; display: flex; align-items: center; gap: 10px;"><i class="fas fa-arrow-left"></i> BACK</div>
+    <h2 style="color: white; margin-bottom: 15px;">About Us</h2>
+    <div id="user-about-text" style="background: #1e293b; padding: 20px; border-radius: 15px; color: #94a3b8; font-size: 14px; line-height: 1.6; border: 1px solid #334155;">
+        Loading About Us content...
+    </div>
+</div>
+
+<div id="sub-terms" class="profile-sub-page" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #0f172a; z-index: 10001; padding: 20px; box-sizing: border-box; overflow-y: auto;">
+    <div onclick="closeSubPage('sub-terms')" style="color: #38bdf8; margin-bottom: 25px; cursor: pointer; font-weight: bold; display: flex; align-items: center; gap: 10px;"><i class="fas fa-arrow-left"></i> BACK</div>
+    <h2 style="color: white; margin-bottom: 15px;">Terms & Conditions</h2>
+    <div id="user-terms-text" style="background: #1e293b; padding: 20px; border-radius: 15px; color: #94a3b8; font-size: 14px; line-height: 1.6; border: 1px solid #334155;">
+        Loading Terms content...
+    </div>
+</div>
+
+<div id="sub-privacy" class="profile-sub-page" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #0f172a; z-index: 10001; padding: 20px; box-sizing: border-box; overflow-y: auto;">
+    <div onclick="closeSubPage('sub-privacy')" style="color: #38bdf8; margin-bottom: 25px; cursor: pointer; font-weight: bold; display: flex; align-items: center; gap: 10px;"><i class="fas fa-arrow-left"></i> BACK</div>
+    <h2 style="color: white; margin-bottom: 15px;">Privacy Policy</h2>
+    <div id="user-privacy-text" style="background: #1e293b; padding: 20px; border-radius: 15px; color: #94a3b8; font-size: 14px; line-height: 1.6; border: 1px solid #334155;">
+        Loading Privacy Policy...
+    </div>
+</div>
+
+<div id="sub-notice" class="profile-sub-page" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #0f172a; z-index: 10001; padding: 20px; box-sizing: border-box; overflow-y: auto;">
+    <div onclick="closeSubPage('sub-notice')" style="color: #38bdf8; margin-bottom: 25px; cursor: pointer; font-weight: bold; display: flex; align-items: center; gap: 10px;"><i class="fas fa-arrow-left"></i> BACK</div>
+    <h2 style="color: white; margin-bottom: 15px;">Important Notice</h2>
+    <div id="user-notice-text" style="background: #1e293b; padding: 20px; border-radius: 15px; color: #f87171; font-size: 14px; line-height: 1.6; border: 1px solid #334155; font-weight: 500;">
+        Loading Important Notice...
+    </div>
+</div>
+
+
+<script>
+// --- LIVE DATA RECEIVER FROM FIREBASE ---
+db.ref('app_settings').on('value', (snapshot) => {
+    const data = snapshot.val();
+    if(data) {
+        if(data.about) document.getElementById('user-about-text').innerText = data.about;
+        if(data.terms) document.getElementById('user-terms-text').innerText = data.terms;
+        if(data.privacy) document.getElementById('user-privacy-text').innerText = data.privacy;
+        if(data.notice) document.getElementById('user-notice-text').innerHTML = data.notice.replace(/\n/g, '<br>');
+        
+        // Link updates
+        if(data.whatsapp) document.getElementById('user-support-wa-link').href = "https://wa.me/" + data.whatsapp;
+        if(data.email) {
+            document.getElementById('user-support-email-link').href = "mailto:" + data.email;
+            document.getElementById('user-support-email-text').innerText = data.email;
+        }
+    }
+});
+
+// --- PAGE NAVIGATION LOGIC ---
+function openSubPage(pageId) {
+    document.getElementById(pageId).style.display = 'block';
+}
+
+function closeSubPage(pageId) {
+    document.getElementById(pageId).style.display = 'none';
+}
+
+// --- YOUR ORIGINAL CODE LOGIC ---
+function openprofil() {
+    document.getElementById('profile-view').style.display = 'block';
+
+    if(typeof currentUID !== 'undefined' && currentUID) {
+        db.ref('users/' + currentUID).once('value', (snap) => {
+            const d = snap.val();
+            if(d) {
+                let fName = d.firstName || d.name || "";
+                let lName = d.lastName || "";
+                document.getElementById('p-display-name').innerText = (fName + " " + lName).trim() || "GAMER";
+                document.getElementById('p-display-email').innerText = d.email || "No Email Found";
+                
+                document.getElementById('p-fname').value = fName;
+                document.getElementById('p-lname').value = lName;
+                document.getElementById('p-username').value = d.username || "";
+                
+                document.getElementById('p-phone').value = d.phone || d.mobile || "";
+                document.getElementById('p-pass').value = d.password || "";
+                
+                if(d.profileIcon) {
+                    document.getElementById('p-icon-img').src = d.profileIcon;
+                }
+            }
+        });
+    }
+}
+
+function handleLogout() {
+    if(confirm("Bhai, kya aap sach me Logout karna chahte ho?")) {
+        auth.signOut().then(() => {
+            localStorage.clear();
+            sessionStorage.clear();
+            alert("Logged Out Successfully! ✅");
+            window.location.reload();
+        }).catch((error) => {
+            alert("Logout Failed: " + error.message);
+        });
+    }
+}
+
+function updateUserProfile() {
+    const update = {
+        firstName: document.getElementById('p-fname').value,
+        lastName: document.getElementById('p-lname').value,
+        username: document.getElementById('p-username').value,
+        phone: document.getElementById('p-phone').value,
+        password: document.getElementById('p-pass').value
+    };
+
+    if(!update.firstName || !update.phone) {
+        alert("Bhai, Name aur Phone Number jaruri hai!");
+        return;
+    }
+
+    db.ref('users/' + currentUID).update(update).then(() => {
+        alert("Profile Updated! ✅");
+        document.getElementById('p-display-name').innerText = update.firstName + " " + update.lastName;
+        closeSubPage('sub-my-profile');
+    }).catch(e => alert("Error: " + e.message));
+}
+
+function uploadProfileIcon(input) {
+    if (input.files && input.files[0]) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const base64 = e.target.result;
+            document.getElementById('p-icon-img').src = base64;
+            db.ref('users/' + currentUID).update({ profileIcon: base64 });
+        };
+        reader.readAsDataURL(input.files[0]);
+    }
+}
+</script>
+
+</body>
+</html>
+
+
